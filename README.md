@@ -5,7 +5,7 @@
 [![ci](https://github.com/Yuri-Fernando/Projeto-Quantico-QAOA/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuri-Fernando/Projeto-Quantico-QAOA/actions/workflows/ci.yml)
 ![paridade E0](https://img.shields.io/badge/paridade%20QUBO%2FIsing%2FMILP-50%2F50%20inst%C3%A2ncias-0a8a0a)
 ![experimentos](https://img.shields.io/badge/experimentos-E0%E2%80%93E7-2a78d6)
-![versão](https://img.shields.io/badge/vers%C3%A3o-v0.3.0-4a5563) ![licença](https://img.shields.io/badge/licen%C3%A7a-n%C3%A3o%20definida-4a5563)
+![versão](https://img.shields.io/badge/vers%C3%A3o-v0.3.0-4a5563) ![license](https://img.shields.io/badge/license-MIT-4a5563)
 
 ---
 
@@ -431,5 +431,4 @@ Sistemas Embarcados · Projeto de Hardware · Pesquisa e Desenvolvimento
 
 ## Licença
 
-Sem licença definida no repositório; todos os direitos reservados ao autor. A escolha de uma licença
-formal está pendente; uso, redistribuição ou reuso comercial dependem de contato prévio com o autor.
+MIT — ver [LICENSE](LICENSE).
