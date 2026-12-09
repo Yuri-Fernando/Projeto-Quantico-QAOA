@@ -431,5 +431,5 @@ Sistemas Embarcados · Projeto de Hardware · Pesquisa e Desenvolvimento
 
 ## Licença
 
-Nenhuma licença formal definida neste repositório (sem arquivo `LICENSE`) — escolha pendente do
-proprietário. Uso, redistribuição ou reuso comercial não autorizados sem contato prévio com o autor.
+Sem licença definida no repositório; todos os direitos reservados ao autor. A escolha de uma licença
+formal está pendente; uso, redistribuição ou reuso comercial dependem de contato prévio com o autor.
