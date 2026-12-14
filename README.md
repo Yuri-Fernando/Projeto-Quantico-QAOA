@@ -80,21 +80,34 @@ metodologia experimental (seeds, pseudo-réplicas, ICs, manifestos de execução
 
 ## 🏗️ Arquitetura
 
-```text
-instância (portfolio | shift_scheduling)
-   └─► CardinalityProblem (Q triangular, k, objective_id)        optimization/canonical_qubo.py
-         ├─► MESMO objetivo, clássico                            optimization/classical_qubo.py, heuristics.py
-         │     enumeração · MILP McCormick (HiGHS) · relaxação LP · simulated annealing · sorteio viável
-         └─► QUBO(ρ) ─► Ising(h, J, offset) ─► SparsePauliOp
-               └─► circuito QAOA: mixer X + penalidade | mixer XY + Dicke     quantum/ansatz.py
-                     ├─► laço variacional CPU (simulação ideal exata)         quantum/runner.py, simulator.py
-                     └─► backend                                              quantum/backends/
-                           ├─ ideal_exact · Aer CPU/GPU · ruído · fake backend  quantum/noise.py, transpilation.py
-                           └─ IBM QPU (--allow-qpu, orçamento, dry-run)
-                     └─► métricas (viabilidade, P(ótimo), gap, Wilson)        quantum/measurement.py
-pipeline com tempos por estágio e detecção de dispositivos                     hpc/
-config YAML → manifest → records.jsonl + raw_counts → summary.md/figuras       experiments/
+```mermaid
+flowchart TB
+    inst["Instância<br/>(portfolio | shift_scheduling)"] --> cp["CardinalityProblem<br/>(Q, k, objective_id)"]
+    cp --> cl["Mesmo objetivo, clássico"]
+    cp --> qubo["QUBO(ρ) → Ising → SparsePauliOp"]
+    qubo --> circ["Circuito QAOA"]
+    circ --> loop["Laço variacional CPU"]
+    circ --> be["Backend"]
+    be --> sim["ideal_exact · Aer · ruído · fake"]
+    be -.-> qpu["IBM QPU (--allow-qpu)"]
+    circ --> met["Métricas"]
+    subgraph infra["Infraestrutura"]
+        hpc["Pipeline com tempos (hpc/)"]
+        exp["Config → manifest → summary"]
+    end
 ```
+
+| Bloco | Detalhe | Código |
+|---|---|---|
+| CardinalityProblem | Q triangular, k, objective_id | `optimization/canonical_qubo.py` |
+| Clássico (mesmo objetivo) | enumeração · MILP McCormick (HiGHS) · relaxação LP · simulated annealing · sorteio viável | `optimization/classical_qubo.py`, `heuristics.py` |
+| QUBO → Ising | QUBO(ρ) → Ising(h, J, offset) → SparsePauliOp | — |
+| Circuito QAOA | mixer X + penalidade, ou mixer XY + Dicke | `quantum/ansatz.py` |
+| Laço variacional | CPU, simulação ideal exata | `quantum/runner.py`, `simulator.py` |
+| Backend | ideal_exact · Aer CPU/GPU · ruído · fake backend; IBM QPU com `--allow-qpu`, orçamento e dry-run | `quantum/backends/`, `quantum/noise.py`, `transpilation.py` |
+| Métricas | viabilidade, P(ótimo), gap, Wilson | `quantum/measurement.py` |
+| Pipeline | tempos por estágio e detecção de dispositivos | `hpc/` |
+| Experimentos | config YAML → manifest → records.jsonl + raw_counts → summary.md/figuras | `experiments/` |
 
 ### Módulos
 
@@ -126,10 +139,13 @@ config YAML → manifest → records.jsonl + raw_counts → summary.md/figuras  
 6. Cada execução grava manifest, registros e contagens; `experiments.analyze` gera tabelas e figuras
    somente desses dados.
 
-```text
-config.yaml ─► experiments.run ─► results/<exp>/<run_id>/{manifest.json, records.jsonl, raw_counts.jsonl.gz}
-                                            └─► experiments.analyze ─► summary.md + figures/*.png
+```mermaid
+flowchart LR
+    cfg["config.yaml"] --> run["experiments.run"] --> res["results/exp/run_id"]
+    res --> an["experiments.analyze"] --> out["summary.md + figures/*.png"]
 ```
+
+`results/<exp>/<run_id>/` guarda `manifest.json`, `records.jsonl` e `raw_counts.jsonl.gz`.
 
 ---
 
@@ -218,20 +234,20 @@ vantagem quântica — e o laboratório não foi construído para alegá-la.
 ## 🖼️ Evidências
 
 <p align="center">
-<a href="results/e1_ideal_qaoa/20261015T194733Z-6d86da/figures/p_opt_vs_n_portfolio.png"><img src="results/e1_ideal_qaoa/20261015T194733Z-6d86da/figures/p_opt_vs_n_portfolio.png" width="860"></a>
+<a href="results/e1_ideal_qaoa/20261015T194733Z-6d86da/figures/p_opt_vs_n_portfolio.png"><img src="results/e1_ideal_qaoa/20261015T194733Z-6d86da/figures/p_opt_vs_n_portfolio.png" width="100%"></a>
 </p>
 <p align="center"><sub>E1 — P(ótimo) exato vs. n por profundidade; tracejado = sorteio uniforme viável. Abaixo da linha, o
 circuito concentra MENOS probabilidade no ótimo que um sorteio.</sub></p>
 
 <p align="center">
-<a href="results/e2_hardware_aware/20261015T213803Z-1830f6/figures/swaps_vs_n_portfolio.png"><img src="results/e2_hardware_aware/20261015T213803Z-1830f6/figures/swaps_vs_n_portfolio.png" width="560"></a>
-<a href="results/e3_noise/20261015T214030Z-2cac2f/figures/noise_portfolio_n8.png"><img src="results/e3_noise/20261015T214030Z-2cac2f/figures/noise_portfolio_n8.png" width="560"></a>
+<a href="results/e2_hardware_aware/20261015T213803Z-1830f6/figures/swaps_vs_n_portfolio.png"><img src="results/e2_hardware_aware/20261015T213803Z-1830f6/figures/swaps_vs_n_portfolio.png" width="49%"></a>
+<a href="results/e3_noise/20261015T214030Z-2cac2f/figures/noise_portfolio_n8.png"><img src="results/e3_noise/20261015T214030Z-2cac2f/figures/noise_portfolio_n8.png" width="49%"></a>
 </p>
 <p align="center"><sub>E2 — SWAPs inseridos pelo roteamento por topologia. E3 — mesmo circuito (otimizado no ideal) executado
 sob 8 regimes de ruído, n=8.</sub></p>
 
 <p align="center">
-<a href="legacy/v1/Captura%20de%20tela%202025-08-20%20131417.jpg"><img src="legacy/v1/Captura%20de%20tela%202025-08-20%20131417.jpg" width="420"></a>
+<a href="legacy/v1/Captura%20de%20tela%202025-08-20%20131417.jpg"><img src="legacy/v1/Captura%20de%20tela%202025-08-20%20131417.jpg" width="100%"></a>
 </p>
 <p align="center"><sub>Peça histórica do rascunho v1 (ago/2025, instância de 4 ativos), não reexecutada.</sub></p>
 
@@ -249,17 +265,20 @@ sob 8 regimes de ruído, n=8.</sub></p>
 
 ## 🔭 Visão de Longo Prazo
 
-```text
-v0.1  Rascunho QUBO+QAOA (ago/2025)
-  ↓
-v0.2  Comparação de MODELOS: LP/MILP/estocástico/Benders/QAOA (2026-10-07)
-  ↓
-v0.3  Benchmark de MESMO objetivo + hardware-aware em simulação (2026-10-15)  ← aqui
-  ↓
-v0.4  (planejado) otimização sob ruído, mitigação de erro, mixers de menor custo de compilação
-  ↓
-v0.5  (depende de recurso externo) GPU em host Linux; microexperimento em QPU autorizado
+```mermaid
+flowchart TB
+    v1["v0.1 — Rascunho QUBO+QAOA"] --> v2["v0.2 — Comparação de modelos"]
+    v2 --> v3["v0.3 — Mesmo objetivo + hardware-aware (aqui)"]
+    v3 --> v4["v0.4 — Planejado"] --> v5["v0.5 — Depende de recurso externo"]
 ```
+
+| Versão | Data | Escopo |
+|---|---|---|
+| v0.1 | ago/2025 | rascunho QUBO+QAOA |
+| v0.2 | 2026-10-07 | comparação de MODELOS: LP/MILP/estocástico/Benders/QAOA |
+| v0.3 ← aqui | 2026-10-15 | benchmark de MESMO objetivo + hardware-aware em simulação |
+| v0.4 | planejado | otimização sob ruído, mitigação de erro, mixers de menor custo de compilação |
+| v0.5 | depende de recurso externo | GPU em host Linux; microexperimento em QPU autorizado |
 
 ---
 
